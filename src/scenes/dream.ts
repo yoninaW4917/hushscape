@@ -260,7 +260,7 @@ export const dream: SceneDef = {
         }),
       })),
     pass([-70, 540, 1740, 520], 0.2, CLOUDSEA, {
-      uniforms: (f) => ({ uLight: f.color('cloudLight'), uShade: f.color('cloudShade'), uHorizonCol: f.color('horizon'), uMoonPos: f.vec('sunPos'), uFlow: f.on('dream.clouds'), uBank: 0, uHover: f.hover('clouds') }),
+      uniforms: (f) => ({ uLight: f.color('cloudLight'), uShade: f.color('cloudShade'), uHorizonCol: f.color('horizon'), uMoonPos: f.vec('sunPos'), uFlow: f.on('dream.clouds'), uBank: 0, uBoat: 0, uHover: f.hover('clouds') }),
     }),
     {
       kind: 'particles', depth: 0.3, shader: RIBBON, count: 420, additive: true, amount: (f) => 0.4 + 0.6 * f.power('dream.motes'),
@@ -269,7 +269,7 @@ export const dream: SceneDef = {
     sprite([580, 590, 280, 190], 0.4, boat, { rim: 0.6, move: (f) => bob(f.t) }),
     sprite([690, 500, 280, 300], 0.4, boatGlow, { emissive: true, additive: true, detail: 0.6, move: (f) => bob(f.t), alpha: (f) => f.num('lamp') * (1 + 0.08 * Math.sin(f.t * 1.7)) }),
     pass([-70, 640, 1740, 420], 0.62, CLOUDSEA, {
-      uniforms: (f) => ({ uLight: f.color('cloudLight'), uShade: f.color('cloudShade'), uHorizonCol: f.color('horizon'), uMoonPos: f.vec('sunPos'), uFlow: f.on('dream.clouds'), uBank: 1, uHover: f.hover('clouds') }),
+      uniforms: (f) => ({ uLight: f.color('cloudLight'), uShade: f.color('cloudShade'), uHorizonCol: f.color('horizon'), uMoonPos: f.vec('sunPos'), uFlow: f.on('dream.clouds'), uBank: 1, uBoat: 716 + bob(f.t).x, uHover: f.hover('clouds') }),
     }),
   ],
   objects: [
