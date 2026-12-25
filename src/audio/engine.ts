@@ -20,6 +20,8 @@ interface Channel {
   closing?: ReturnType<typeof setTimeout>;
 }
 
+/** With nothing to play, let go of the speakers so the computer can sleep. */
+const REST_AFTER_MS = 8000;
 const FADE_IN = 1.6;
 const FADE_OUT = 1.9;
 
@@ -52,6 +54,7 @@ export class AudioEngine {
   private masterLevel = 0.8;
   private paused = false;
   private night = false;
+  private quietSince = 0;
   private suspendTimer?: ReturnType<typeof setTimeout>;
   private listeners = new Set<(e: AudioEvent) => void>();
   /** Runs on the worker heartbeat, which keeps time even when hidden. */
@@ -96,6 +99,14 @@ export class AudioEngine {
     this.onTick();
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running') return;
+    if (this.channels.size > 0) this.quietSince = 0;
+    else if (!this.quietSince) this.quietSince = performance.now();
+    else if (performance.now() - this.quietSince > REST_AFTER_MS) {
+      this.quietSince = 0;
+      this.library!.sweep();
+      void ctx.suspend();
+      return;
+    }
     // Hidden windows may only get to run once in a while: plan further ahead.
     const horizon = ctx.currentTime + (document.hidden ? 6 : 1.3);
     for (const c of this.channels.values()) c.voice.schedule(horizon);
@@ -105,6 +116,10 @@ export class AudioEngine {
   /** Declares the layers that should be sounding. Everything else fades out. */
   reconcile(target: ReadonlyMap<SoundId, LayerLevels>) {
     if (!this.ctx) return;
+    if (target.size > 0 && !this.paused && this.ctx.state === 'suspended') {
+      this.quietSince = 0;
+      void this.ctx.resume();
+    }
     for (const [id, levels] of target) this.play(id, levels);
     for (const id of this.channels.keys()) if (!target.has(id)) this.stop(id);
   }
@@ -192,7 +207,9 @@ export class AudioEngine {
 
   /** A single unlooped sound for physical things, like a lamp switch. */
   async click(strength = 0.5) {
-    if (!this.ctx || this.paused || this.ctx.state !== 'running') return;
+    if (!this.ctx || this.paused) return;
+    this.quietSince = 0;
+    if (this.ctx.state !== 'running') await this.ctx.resume();
     const buffer = await this.library!.acquire('lamp.switch');
     const src = this.ctx.createBufferSource();
     const g = this.ctx.createGain();
