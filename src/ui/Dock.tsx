@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { wakeAudio } from '../audio/director';
-import { setFullscreen } from '../platform';
+import { toggleFullscreen } from '../platform';
 import { ENV, MOODS } from '../state/catalog';
 import { activeSounds } from '../state/model';
 import { useStore, type Panel } from '../state/store';
@@ -64,7 +64,7 @@ export function Dock({ present }: { present: boolean }) {
         <DockButton label="Settings" onClick={open('settings')} pressed={s.panel === 'settings'}>
           <SettingsIcon />
         </DockButton>
-        <DockButton label={s.fullscreen ? 'Leave fullscreen' : 'Fullscreen'} onClick={() => void setFullscreen(!s.fullscreen)}>
+        <DockButton label={s.fullscreen ? 'Leave fullscreen' : 'Fullscreen'} onClick={() => void toggleFullscreen()}>
           {s.fullscreen ? <ExitFullscreenIcon /> : <FullscreenIcon />}
         </DockButton>
       </div>

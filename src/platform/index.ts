@@ -20,8 +20,10 @@ export async function isFullscreen(): Promise<boolean> {
   return isDesktop ? (await desktopWindow()).isFullscreen() : document.fullscreenElement !== null;
 }
 
-export async function setFullscreen(on: boolean): Promise<void> {
+/** Asks the window rather than trusting our own idea of it, which can be stale. */
+export async function toggleFullscreen(): Promise<void> {
   try {
+    const on = !(await isFullscreen());
     if (isDesktop) await (await desktopWindow()).setFullscreen(on);
     else if (on) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
     else if (document.fullscreenElement) await document.exitFullscreen();
@@ -38,15 +40,16 @@ export function watchFullscreen(fn: (on: boolean) => void): () => void {
     document.addEventListener('fullscreenchange', report);
     return () => document.removeEventListener('fullscreenchange', report);
   }
-  let settle: ReturnType<typeof setTimeout>;
-  // macOS animates into fullscreen and only then tells the truth.
+  let checks: ReturnType<typeof setTimeout>[] = [];
+  // macOS animates in and out of fullscreen. The last resize arrives before the
+  // window admits to the change, so keep asking until well after it is over.
   const onResize = () => {
-    clearTimeout(settle);
-    settle = setTimeout(report, 250);
+    checks.forEach(clearTimeout);
+    checks = [250, 1000, 2500].map((ms) => setTimeout(report, ms));
   };
   window.addEventListener('resize', onResize);
   return () => {
-    clearTimeout(settle);
+    checks.forEach(clearTimeout);
     window.removeEventListener('resize', onResize);
   };
 }

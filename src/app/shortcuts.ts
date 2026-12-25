@@ -1,5 +1,5 @@
 import { wakeAudio } from '../audio/director';
-import { setFullscreen } from '../platform';
+import { toggleFullscreen } from '../platform';
 import { ENVIRONMENTS, MOODS } from '../state/catalog';
 import { useStore } from '../state/store';
 
@@ -30,7 +30,7 @@ export function connectShortcuts(reveal: () => void): () => void {
     const key = e.key.toLowerCase();
     void wakeAudio();
     if (key === ' ' && !onControl) s.setPaused(!s.paused);
-    else if (key === 'f') void setFullscreen(!s.fullscreen);
+    else if (key === 'f') void toggleFullscreen();
     else if (key === 'm') s.setPanel('mixer');
     else if (key === 'w') s.setPanel('worlds');
     else if (key === 's') s.setPanel('timer');
