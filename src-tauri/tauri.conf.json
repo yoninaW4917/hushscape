@@ -42,7 +42,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg", "nsis", "msi"],
+    "targets": ["app", "dmg", "nsis"],
     "category": "Lifestyle",
     "copyright": "MIT License",
     "shortDescription": "An interactive ambient world",
