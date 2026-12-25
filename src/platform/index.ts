@@ -1,0 +1,77 @@
+/** Everything that differs between the desktop app and a browser tab. */
+
+export const isDesktop = '__TAURI_INTERNALS__' in window;
+
+/** macOS draws the window buttons over the picture, so it needs a drag strip. */
+export const hasOverlayTitleBar = isDesktop && navigator.userAgent.includes('Mac');
+
+/**
+ * Webviews suspend pages that have been hidden for a few minutes, which would
+ * silence a sleeping person's rain. Holding a lock is the documented way to
+ * opt out where the window setting (macOS 14+) is not supported.
+ */
+export function stayAlive() {
+  if (isDesktop) void navigator.locks?.request('hushscape', () => new Promise(() => {}));
+}
+
+const desktopWindow = () => import('@tauri-apps/api/window').then((m) => m.getCurrentWindow());
+
+export async function isFullscreen(): Promise<boolean> {
+  return isDesktop ? (await desktopWindow()).isFullscreen() : document.fullscreenElement !== null;
+}
+
+export async function setFullscreen(on: boolean): Promise<void> {
+  try {
+    if (isDesktop) await (await desktopWindow()).setFullscreen(on);
+    else if (on) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    else if (document.fullscreenElement) await document.exitFullscreen();
+  } catch (e) {
+    console.warn('Fullscreen is not available here', e);
+  }
+}
+
+/** Reports changes however they happen: our button, Esc, or the green one. */
+export function watchFullscreen(fn: (on: boolean) => void): () => void {
+  const report = () => void isFullscreen().then(fn).catch(() => {});
+  report();
+  if (!isDesktop) {
+    document.addEventListener('fullscreenchange', report);
+    return () => document.removeEventListener('fullscreenchange', report);
+  }
+  let settle: ReturnType<typeof setTimeout>;
+  // macOS animates into fullscreen and only then tells the truth.
+  const onResize = () => {
+    clearTimeout(settle);
+    settle = setTimeout(report, 250);
+  };
+  window.addEventListener('resize', onResize);
+  return () => {
+    clearTimeout(settle);
+    window.removeEventListener('resize', onResize);
+  };
+}
+
+export const canKeepAwake = 'wakeLock' in navigator;
+
+/** Stops the display sleeping. Locks are dropped when hidden, so re-ask. */
+export function keepAwake(): () => void {
+  let lock: WakeLockSentinel | null = null;
+  let over = false;
+  const ask = async () => {
+    if (over || document.hidden) return;
+    try {
+      const l = await navigator.wakeLock.request('screen');
+      if (over) await l.release();
+      else lock = l;
+    } catch {
+      /* low battery, or refused: nothing to do */
+    }
+  };
+  void ask();
+  document.addEventListener('visibilitychange', ask);
+  return () => {
+    over = true;
+    document.removeEventListener('visibilitychange', ask);
+    void lock?.release();
+  };
+}

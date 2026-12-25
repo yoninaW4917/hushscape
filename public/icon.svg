@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2140"/><stop offset="1" stop-color="#14101f"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141a4a"/><stop offset=".48" stop-color="#6c4f9e"/><stop offset=".7" stop-color="#f0a58c"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5aa8"/><stop offset="1" stop-color="#161b45"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff0cf" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf94" stop-opacity="0"/></radialGradient>
+    <clipPath id="arch"><path d="M262 806V462a250 250 0 0 1 500 0v344z"/></clipPath>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#wall)"/>
+  <g clip-path="url(#arch)">
+    <rect x="262" y="200" width="500" height="610" fill="url(#sky)"/>
+    <circle cx="512" cy="452" r="230" fill="url(#glow)"/>
+    <circle cx="512" cy="452" r="92" fill="#fff3da"/>
+    <g fill="#fff"><circle cx="370" cy="352" r="6"/><circle cx="440" cy="276" r="5"/><circle cx="636" cy="312" r="7"/><circle cx="690" cy="410" r="5"/></g>
+    <rect x="262" y="612" width="500" height="200" fill="url(#sea)"/>
+    <g fill="none" stroke="#ffe6bd" stroke-width="13" stroke-linecap="round">
+      <path d="M424 650q22-15 44 0t44 0 44 0 44 0"/><path d="M380 700q22-15 44 0t44 0 44 0 44 0 44 0 44 0" opacity=".7"/><path d="M336 752q22-15 44 0t44 0 44 0 44 0 44 0 44 0 44 0 44 0" opacity=".42"/>
+    </g>
+  </g>
+  <path d="M262 806V462a250 250 0 0 1 500 0v344z" fill="none" stroke="#f1d3a2" stroke-width="20" stroke-linejoin="round"/>
+</svg>
