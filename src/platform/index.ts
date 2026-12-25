@@ -32,21 +32,41 @@ export async function toggleFullscreen(): Promise<void> {
   }
 }
 
+/** macOS takes the keyboard away from the page when a window leaves fullscreen,
+ *  and every shortcut goes quiet until something is clicked. Ask for it back. */
+async function reclaimKeyboard() {
+  try {
+    const { getCurrentWebview } = await import('@tauri-apps/api/webview');
+    await getCurrentWebview().setFocus();
+  } catch (e) {
+    console.warn('Could not focus the page', e);
+  }
+}
+
 /** Reports changes however they happen: our button, Esc, or the green one. */
 export function watchFullscreen(fn: (on: boolean) => void): () => void {
   const report = () => void isFullscreen().then(fn).catch(() => {});
-  report();
   if (!isDesktop) {
+    report();
     document.addEventListener('fullscreenchange', report);
     return () => document.removeEventListener('fullscreenchange', report);
   }
+  let known: boolean | undefined;
+  const check = async () => {
+    const on = await isFullscreen();
+    const changed = known !== undefined && known !== on;
+    known = on;
+    fn(on);
+    if (changed && hasOverlayTitleBar) await reclaimKeyboard();
+  };
   let checks: ReturnType<typeof setTimeout>[] = [];
   // macOS animates in and out of fullscreen. The last resize arrives before the
   // window admits to the change, so keep asking until well after it is over.
   const onResize = () => {
     checks.forEach(clearTimeout);
-    checks = [250, 1000, 2500].map((ms) => setTimeout(report, ms));
+    checks = [250, 1000, 2500].map((ms) => setTimeout(() => void check().catch(() => {}), ms));
   };
+  void check().catch(() => {});
   window.addEventListener('resize', onResize);
   return () => {
     checks.forEach(clearTimeout);
