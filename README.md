@@ -2,6 +2,22 @@
 
 An interactive ambient world. Five illustrated places where the things you can see are the things you can hear: touch the cloud and it rains, touch the logs and the fire catches, touch the sea and the waves begin.
 
+![The Rainy Room, Forest, Ocean, Winter Cabin and Dreamscape](docs/worlds.webp)
+
+## Download
+
+**[Get the latest release](https://github.com/yoninaW4917/hushscape/releases/latest)**, or download it directly:
+
+| Your computer | Installer |
+| --- | --- |
+| Mac with an Intel processor | [HUSHSCAPE-macOS-Intel.dmg](https://github.com/yoninaW4917/hushscape/releases/latest/download/HUSHSCAPE-macOS-Intel.dmg) |
+| Mac with Apple Silicon (M1 or newer) | [HUSHSCAPE-macOS-Apple-Silicon.dmg](https://github.com/yoninaW4917/hushscape/releases/latest/download/HUSHSCAPE-macOS-Apple-Silicon.dmg) |
+| Windows 10 or 11 (64-bit) | [HUSHSCAPE-Windows-x64-Setup.exe](https://github.com/yoninaW4917/hushscape/releases/latest/download/HUSHSCAPE-Windows-x64-Setup.exe) |
+
+The installers are not signed with paid certificates, so the first launch shows a warning. On macOS, choose Open Anyway under System Settings > Privacy & Security. On Windows, choose More info > Run anyway.
+
+## What it is
+
 There is no music and there are no recordings. Every sound is synthesised on your computer, and every picture is painted by code when you arrive.
 
 | World | Things to touch |
@@ -39,19 +55,31 @@ npm run app:dev
 | `npm run app:build` | An installer for the computer you are on |
 | `npm run app:build:mac-intel` | `.app` and `.dmg` for Intel Macs |
 | `npm run app:build:mac-silicon` | `.app` and `.dmg` for Apple Silicon Macs |
-| `npm run app:build:windows` | `.exe` and `.msi` installers (run on Windows) |
+| `npm run app:build:windows` | `.exe` installer (run on Windows) |
 
 Installers land in `src-tauri/target/<target>/release/bundle/`. Either Mac can build for the other after `rustup target add x86_64-apple-darwin` or `rustup target add aarch64-apple-darwin`. A release build needs several gigabytes of free disk space.
 
-**Without installing Rust:** the [Build workflow](.github/workflows/build.yml) makes all three installers on GitHub. Push a branch such as `release/1.0.0` or a tag such as `v1.0.0`, or run it from the Actions tab once it is on `main`, and download them from the finished run.
+## Release a new version
 
-The installers are not signed with a paid developer certificate, so the first launch shows a warning. On macOS, allow it under System Settings > Privacy & Security. On Windows, choose More info > Run anyway.
+```bash
+npm version patch -m "chore: release v%s"
+```
+
+```bash
+git push --follow-tags
+```
+
+`npm version` raises the version, commits it and creates the tag (use `minor` or `major` for bigger steps). Pushing the tag starts the [Build workflow](.github/workflows/build.yml), which tests the code, builds all three installers, opens each packaged app to check that it runs, and only then publishes a GitHub Release with the files attached. If anything fails, nothing is published.
+
+To write the description yourself, add `docs/releases/v1.0.1.md` before tagging. Otherwise GitHub lists the changes. The install instructions in `docs/releases/install.md` are always included. A tag such as `v2.0.0-beta.1` is published as a prerelease.
+
+Pushing a `release/*` branch builds and checks the installers without publishing them.
 
 ## Supported platforms
 
 - macOS 12.3 or newer, Intel and Apple Silicon
 - Windows 10 and 11
-- Any current browser with WebGL 2
+- Any current browser with WebGL 2, for the web version
 
 "Keep the screen on" appears in the settings only where the browser or system webview supports it.
 
@@ -92,7 +120,7 @@ recipe (worker) -> buffer -> voice -> fade -> fader -> master -> hush -> limiter
 - **Voices** combine loops, slow modulation and scheduled one-shots. Loop lengths are unrelated on purpose, so mixes do not audibly repeat.
 - **The library** counts references to buffers. Unused ones are dropped after 20 seconds, or at once when more than 90 MB is held.
 - **Scheduling** runs from a worker heartbeat and plans further ahead when the window is hidden, so sound carries on in the background.
-- **Pausing** fades out and then suspends the audio context, so a paused world uses no audio CPU.
+- **Pausing** fades out and then suspends the audio context, so a paused world uses no audio CPU. A world with nothing playing does the same after a few seconds, which lets the computer sleep.
 - **The weather clock** (`core/weather.ts`) gives wind and waves as pure functions of time. The renderer and the audio engine both read it, which is why a gust bends the trees as you hear it. One-off sounds such as thunder and bird calls announce themselves so the picture can answer.
 
 ### Pictures
