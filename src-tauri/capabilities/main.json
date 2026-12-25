@@ -1,0 +1,11 @@
+{
+  "identifier": "main",
+  "description": "All the window is allowed to ask of the system.",
+  "windows": ["main"],
+  "permissions": [
+    "core:window:allow-is-fullscreen",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize"
+  ]
+}
